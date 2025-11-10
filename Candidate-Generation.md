@@ -5,7 +5,7 @@ Candidate generation is the first stage — retrieving the top-K most relevant v
 ```mermaid
 flowchart LR
     U[User Embedding] --> A[Annoy/FAISS Index]
-    A --> B[Candidate List \(K=1000\)]
+    A --> B["Candidate List (K=1000)"]
 ```
 
 #### Explanation
