@@ -11,4 +11,4 @@ flowchart LR
 #### Explanation
 - **Embeddings**: represent users/videos in a shared latent space.  
 - **ANN Index (e.g., Annoy)**: performs approximate nearest-neighbor lookups.  
-- **Output**: a small set (1000–2000) of likely relevant video IDs.  
+- **Output**: a small set (1000–2000) of likely relevant video IDs.
