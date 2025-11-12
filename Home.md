@@ -1,165 +1,88 @@
-# 🧠 Scalable Recommendation System  
-### *Building a Production-Style Recommender From Scratch*  
+# 🧠 Video Recommendation System — Home
+
+Welcome to the documentation for my **Video Recommendation System**, a slow-built, fully-understood personal project inspired by real-world large-scale designs (like YouTube and TikTok).  
+This wiki records every stage of the journey — from synthetic data creation to real-time scaling — showing how a simple laptop prototype can evolve into a production-ready recommender system.
 
 ---
 
-## 🎯 Purpose  
+## 🎯 Project Overview
 
-This project explores how **real recommendation systems** work—beyond academic notebooks—by implementing a **production-inspired, retrainable architecture**.  
+The architecture follows the classic **two-stage recommendation flow**:
 
-The focus is on understanding each stage of the pipeline—  
-**data → retrieval → ranking → feedback → deployment**—  
-and engineering it to be portable, maintainable, and easily scalable.  
-
-It mirrors the backbone of large-scale recommenders like YouTube or Netflix, but begins as a **fully functioning local prototype** designed to scale naturally to cloud or distributed environments.
-
----
-
-## 🏗️ Architecture Overview  
-
-```mermaid
-flowchart LR
-    A[User Request] --> B[Candidate Generation Service]
-    B --> C[Ranking Service]
-    C --> D[Top-N Recommendations]
-    D --> E[Feedback Loop]
-    E --> B
+```
+User → Candidate Generation → Ranking → Top-N Recommendations → Feedback Loop
 ```
 
-### In Simple Terms  
-1. **Candidate Generation** retrieves thousands of potentially relevant items using vector similarity search.  
-2. **Ranking** applies an ML model to score and sort the candidates.  
-3. **Feedback Loop** collects click data and retrains models to adapt over time.  
+### 1. Candidate Generation  
+Quickly retrieves a large pool of relevant videos (hundreds to thousands) using *Approximate Nearest Neighbor* (ANN) search.  
+
+### 2. Ranking  
+A lightweight ML model (Logistic Regression → XGBoost) scores those candidates by predicted watch probability.  
+
+### 3. Feedback Loop  
+User actions (clicks / skips) are streamed back into training data for continuous improvement.
 
 ---
 
-## 🧩 Why a Two-Stage Architecture?  
+## ⚙️ Core Components
 
-| Stage | Objective | Typical Technique |
-|:------|:-----------|:------------------|
-| Candidate Generation | High recall (broad retrieval) | ANN / Embeddings search |
-| Ranking | High precision (fine scoring) | XGBoost / Neural Rankers |
-
-This division enables the system to balance **speed, accuracy, and personalization**, even as the dataset scales into millions of users and items.
-
----
-
-## 🧱 Core Components  
-
-| Component | Role |
-|------------|------|
-| **Data Pipeline** | Generates and transforms user-video interactions. |
-| **Candidate Service** | Retrieves relevant items using ANN (Annoy or FAISS). |
-| **Ranking Service** | Scores and orders candidates using XGBoost; supports hot-reload for continuous learning. |
-| **App Server** | Orchestrates the retrieval → ranking → recommendation flow via FastAPI. |
-| **Feedback & Retraining** | Captures user feedback and retrains models automatically. |
+| Component | Description |
+|------------|-------------|
+| **Synthetic Data Generator** | Simulates users, videos, and watch history. |
+| **Feature Pipeline (Dask)** | Builds user/video features like popularity and recency. |
+| **Candidate Generation Service** | Retrieves relevant videos using ANN. |
+| **Ranking Service** | Scores candidates via an ML model. |
+| **Application Server** | Orchestrates services and serves recommendations. |
+| **Model Repository** | Stores versioned artifacts; supports hot-reload. |
+| **Feedback Pipeline** | Captures user engagement events. |
+| **Deployment Setup** | Docker + optional Kubernetes manifests for scaling. |
 
 ---
 
-## 🔁 System Flow  
+## 🧩 Architecture Diagram
 
-```mermaid
-graph TD
-    D[Data Generation] --> F[Feature Engineering]
-    F --> G[Candidate Generation]
-    G --> R[Ranking]
-    R --> O[Top-N Output]
-    O --> L[Feedback Collection]
-    L --> U[Model Retraining]
-    U --> R
+```
++---------------------+        +--------------------------+
+|     Application     | ---->  | Candidate Generation Svc |
+|      Server         | <----  |  (Annoy / Vector Index)  |
++---------------------+        +--------------------------+
+          |                               |
+          |                               v
+          |                     +--------------------+
+          |                     |   Ranking Service  |
+          |                     | (XGBoost / Scorer) |
+          |                     +--------------------+
+          |                               |
+          v                               v
+   +----------------+         +--------------------------+
+   | User Feedback  | <------ |   Model Repository (S3)  |
+   +----------------+         +--------------------------+
 ```
 
-Each loop strengthens model accuracy and stability, just like continuous learning systems in production.
+---
+
+## 📚 Wiki Pages
+
+| Page | Title | Description |
+|------|--------|-------------|
+| [**Home**](./Home.md) | Overview | System design and learning roadmap |
+| [**Step 1 – Synthetic Data**](./Step1_Data.md) | Create and explore simulated interaction data |
+| [**Step 2 – Candidate Generation**](./Step2_CandidateGeneration.md) | Retrieve relevant videos using ANN search |
+| [**Step 3 – Ranking Model**](./Step3_RankingModel.md) | Train logistic / XGBoost rankers |
+| [**Step 4 – End-to-End Flow**](./Step4_EndToEnd.md) | Connect retrieval + ranking into one pipeline |
+| [**Step 5 – Feedback Loop**](./Step5_FeedbackLoop.md) | Simulate user feedback and retraining |
+| [**Step 6 – APIs**](./Step6_APIs.md) | Build FastAPI micro-services |
+| [**Step 7 – Project Structure**](./Step7_ProjectStructure.md) | Organize code + configs for reproducibility |
+| [**Step 8 – Tooling**](./Step8_Tooling.md) | Introduce Docker, Dask, or model hot-reload |
+| [**Step 9 – Load Testing**](./Step9_LoadTesting.md) | Measure system performance |
+| [**Step 10 – Scaling to Real-Time Systems**](./Step10_PortfolioPolish.md) | Recommendations for real-time production scaling |
 
 ---
 
-## 🚀 Advanced Enhancements  
-
-These modules transform the prototype into a more realistic, scalable system:
-
-### 🔹 Real Dataset Integration  
-Replace synthetic data with the **MovieLens** dataset to validate end-to-end training on real-world behavior.  
-
-### 🔹 Embedding-Based Candidate Generation (MF / Two-Tower)  
-Learn dense vector representations for users and items, enabling smarter retrieval using FAISS or ScaNN.  
-
-### 🔹 Model Hot-Reload  
-Allow the ranking service to detect and load newer models automatically from `model_repo/`, without downtime.  
-
-### 🔹 A/B Testing Simulation  
-Add a small experimentation framework to compare model variants by CTR, NCE, or latency.  
-
-### 🔹 Front-End Demo  
-A lightweight web UI (Streamlit or React) where users can input a `user_id` and see real-time recommendations.
+## 🌱 Why This Wiki Exists
+This isn’t just a project — it’s a **learning artifact**.  
+Each page explains the reasoning behind design choices and shows how to evolve from a local prototype to a distributed, real-time recommendation platform.
 
 ---
 
-## ⚙️ Tech Stack  
-
-| Area | Tools |
-|------|-------|
-| Language | Python |
-| Framework | FastAPI |
-| ML Model | XGBoost |
-| Vector Search | Annoy |
-| Data Processing | Dask, Pandas |
-| Storage | Parquet / MinIO |
-| Deployment | Docker / Compose |
-| Load Testing | Locust |
-| Config & Logging | Pydantic, YAML |
-
----
-
-## ☁️ Scaling From Laptop → Production  
-
-The system is designed to **scale linearly** with minimal code change.  
-Here’s how each layer can evolve from local to distributed:
-
-| Layer | Laptop Version | Production Upgrade |
-|:------|:----------------|:-------------------|
-| **Data Pipeline** | Dask on local threads | Dask/YARN or Spark cluster on GCP/AWS (Parquet → BigQuery/S3) |
-| **Candidate Service** | Annoy index on disk | FAISS / ScaNN / Milvus in distributed mode (GPU or multi-node ANN search) |
-| **Ranking Service** | FastAPI + local XGBoost | Dockerized microservice behind a load balancer (Kubernetes / Cloud Run) |
-| **Model Registry** | Local `model_repo/` folder | MLflow or Google Vertex AI Model Registry for version tracking |
-| **Feedback Store** | SQLite or local Parquet logs | Kafka → feature store (Feast, Redis, or DynamoDB) |
-| **Retraining** | Manual script | Airflow or Kubeflow pipeline triggered by feedback data |
-| **Monitoring** | Console logs | Prometheus + Grafana (API metrics + model drift detection) |
-
-**Key Principle:**  
-> The same modular boundaries (data, candidate, rank, feedback) used for the local version remain identical in production—the only difference is the scale and orchestration layer.
-
-This design ensures a seamless transition from **prototype → proof-of-concept → production**.
-
----
-
-## 🧭 Development Philosophy  
-
-Build for **clarity before complexity**:
-- Prove correctness at small scale  
-- Modularize each component  
-- Containerize for repeatability  
-- Scale via distributed compute or managed services  
-
----
-
-## 🧠 Key Takeaways  
-
-- Real recommendation systems blend **retrieval efficiency**, **ranking accuracy**, and **feedback-driven adaptation**.  
-- Production ML requires **observability, versioning, and fault tolerance**.  
-- Scaling up is a matter of infrastructure—not rewriting your pipeline.  
-
----
-
-## 🗺️ Wiki Navigation  
-
-- [Data Pipeline](./Data-Pipeline)  
-- [Candidate Generation](./Candidate-Generation)  
-- [Ranking Model](./Ranking-Model)  
-- [Feedback & Retraining](./Feedback-Retraining)  
-- [Phase 3 Enhancements](./Phase-3-Enhancements)  
-- [Deployment & Scaling](./Deployment)  
-- [Lessons Learned](./Lessons-Learned)  
-
----
-
-*Maintained by [@ddronamraju](https://github.com/ddronamraju)*  
+**Next → [Step 1 – Creating Synthetic Data and Understanding Foundations](./Step1_Data.md)**
